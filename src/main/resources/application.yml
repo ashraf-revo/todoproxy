@@ -1,3 +1,14 @@
 spring:
   application:
     name: todoproxy
+  cloud:
+    discovery:
+      client:
+        simple:
+          instances:
+            todo:
+              - uri: "https://jsonplaceholder.typicode.com"
+                instance-id: todo-1
+                metadata:
+                  service-name: todo
+                  instance: todo-1

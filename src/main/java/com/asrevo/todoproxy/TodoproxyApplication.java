@@ -4,6 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,15 +31,17 @@ public class TodoproxyApplication {
     }
 
     @Bean
-    public CommandLineRunner runner(TodoService todoService, RestClient.Builder builder) {
+    public CommandLineRunner runner(TodoService todoService, DiscoveryClient discoveryClient, RestClient.Builder builder) {
         return args -> {
             log.info("builder {}", builder.getClass());
+            log.info("services {}", discoveryClient.getServices());
             log.info("todo {}", todoService.getTodo(1L));
         };
 
     }
 
     @Bean
+    @LoadBalanced
     public RestClient.Builder builder() {
         return RestClient.builder();
     }
@@ -45,7 +49,7 @@ public class TodoproxyApplication {
     /**
      * example https://jsonplaceholder.typicode.com/todos/1
      */
-    @HttpExchange("https://jsonplaceholder.typicode.com/todos")
+    @HttpExchange("lb://todo/todos")
     public interface TodoService {
         @GetExchange("{id}")
         Todo getTodo(@PathVariable Long id);
